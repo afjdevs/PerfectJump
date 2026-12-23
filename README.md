@@ -1,21 +1,29 @@
 # Perfect Jump
 
-A minimalist 3D endless jumping game for Android, developed by AFJ Devs.
+Jogo 3D de precisão da AFJ Devs para Android. Mantenha o dedo na tela para dosar o salto e solte para saltar. Cada pouso válido vale um ponto. O jogo funciona offline e está em inglês.
 
-**Status:** executive design approved; implementation not started.
+**1.0.0 • código 1 • com.afjdevs.perfectjump**  
+Godot 4.7.2, GDScript, Compatibility, retrato. APK de depuração para avaliação interna. Sem anúncios, compras ou serviços online ativos.
 
-## Development
-- Godot 4.7.2 (verify availability), GDScript, Compatibility renderer.
-- Android portrait, English, offline-first.
-- Package: com.afjdevs.perfectjump; target version: 1.0.0.
-- No advertising, purchases or paid services in the initial APK.
-- Online services prepared but disabled.
+[Compilar pelo GitHub Actions](docs/BUILD.md) · [Arquitetura e calibração](docs/ARCHITECTURE.md) · [Testes e aceite](docs/VALIDATION.md) · [Serviços futuros](docs/ONLINE.md)
 
-Read [AGENTS.md](AGENTS.md) and [execution instructions](docs/CODEX_EXECUTION.md) before implementing. The approved illustrated executive PDF and original gameplay video must be supplied to Codex separately if not present; see [reference manifest](docs/REFERENCES.md).
+![Home em desktop](docs/evidence/home.png) ![Partida em desktop](docs/evidence/game-768-432.png)
 
-## Branches
-- main: official baseline.
-- work: implementation.
-- No automatic merges or publication to Google Play.
+## Executar em Linux x86-64
 
-All rights reserved by the respective rights holders. No open-source license is granted by this repository.
+Com Godot 4.7.2 no PATH, execute na raiz do checkout de work os comandos abaixo. O primeiro baixa a extensão SQLite da release verificada.
+
+```bash
+bash tools/sqlite.sh
+godot --headless --import
+godot --headless -s tests/suite.gd
+godot
+```
+
+Use o mouse para simular um toque no desktop. Os dados ficam no diretório de usuário do Godot. A compilação Android e o teste de encerramento abrupto usam os scripts em tools/. O workflow manual gera relatórios associados ao SHA selecionado. A promoção de work para main e a publicação comercial dependem da AFJ Devs.
+
+## Direitos autorais
+
+© 2026 AFJ Devs. Todos os direitos reservados. Perfect Jump é [software proprietário](LICENSE). A visibilidade pública do repositório não concede permissões adicionais de reprodução, modificação, distribuição ou comercialização. As [licenças de terceiros](third_party/README.md) abrangem apenas os componentes identificados. No aplicativo, toque em **AFJ Devs** no rodapé ou em **Privacy → Credits & Licenses**.
+
+As instruções originais de desenvolvimento continuam em [AGENTS.md](AGENTS.md), [ordem de execução](docs/CODEX_EXECUTION.md) e [manifesto das referências](docs/REFERENCES.md). O PDF e o vídeo externos não integram este repositório.
