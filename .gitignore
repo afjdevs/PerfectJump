@@ -23,3 +23,15 @@ mono_crash.*.json
 *.exe
 # Uncomment if your project does not version PCK files as runtime dependencies.
 # *.pck
+
+/addons/godot-sqlite/
+/build/
+*.apk
+*.aab
+*.jks
+*.keystore
+*.pck
+*.db*
+*.pem
+google-services.json
+.env
