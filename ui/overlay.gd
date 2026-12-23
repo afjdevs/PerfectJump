@@ -262,24 +262,35 @@ func _draw() -> void:
 			button("again","Discard & Start",0.607*h,true)
 			button("home","Cancel",0.71*h)
 		"credits":
-			text_at("Credits",216,h*0.071,32,ink,true)
-			text_at("© 2026 AFJ Devs. All rights reserved.",216,h*0.132,17,subtle)
-			for i in Notices.TITLES.size():
-				button("license"+str(i),Notices.TITLES[i],h*(0.208+i*0.087),false,216,340,51)
-			button("home","Back",h*0.923,true)
+			text_at("Credits",216,h*0.104,32,ink,true)
+			logo(h*0.35)
+			text_at("Developed by AFJ Devs",216,h*0.448,22,ink,true)
+			text_at("© 2026 AFJ Devs. All rights reserved.",216,h*0.503,17,subtle)
+			button("licenses","Third-Party Licenses",h*0.747,true)
+			button("home","Back",h*0.855)
+		"licenses":
+			text_at("Third-Party Licenses",216,h*0.093,30,ink,true)
+			for i in range(1,Notices.TITLES.size()):
+				button("license"+str(i),Notices.TITLES[i],h*(0.108+i*0.096),false,216,340,54)
+			button("credits","Back",h*0.905,true)
 		"notice":
 			text_at(Notices.TITLES[notice_id],216,h*0.07,26,ink,true)
 			notices.position = origin+Vector2(26,h*0.127)*unit
 			notices.scale = Vector2.ONE*unit
 			notices.size = Vector2(380,h*0.717)
-			button("credits","Back",h*0.92)
+			button(notice_parent(),"Back",h*0.92)
 		"privacy":
 			text_at("Privacy",216,h*0.18,34,ink,true)
 			var lines := ["Perfect Jump works offline.","Your saved game, preferences and","history stay on this device.","","No accounts, ads or analytics.","Clearing app data erases your progress.","","AFJ Devs   •   Version 1.0.0"]
 			for i in lines.size():
 				text_at(lines[i],216,h*0.323+i*32,18,ink)
-			button("credits","Credits & Licenses",h*0.768)
-			button("home","Back",h*0.867)
+			button("license0","Perfect Jump License",h*0.695)
+			button("credits","Credits & Licenses",h*0.788)
+			button("home","Back",h*0.881)
 		"error":
 			text_at("Storage unavailable",216,h*0.4,29,ink,true)
 			text_at("Check free space and restart the game.",216,h*0.5,17,subtle)
+
+
+func notice_parent() -> String:
+	return "privacy" if notice_id == 0 else "licenses"

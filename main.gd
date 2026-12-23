@@ -104,7 +104,7 @@ func action(key: String) -> void:
 			var pref := "dark" if key=="theme" else key
 			archive.set_pref(pref,not hud.prefs[pref])
 			apply_settings()
-		"home","statistics","privacy","color","credits": navigate(key)
+		"home","statistics","privacy","color","credits","licenses": navigate(key)
 		"history":
 			cursors = [{}]
 			navigate(key)
@@ -170,6 +170,8 @@ func _notification(what: int) -> void:
 			if hud.page=="game":
 				save_exit()
 			elif hud.page=="notice":
+				navigate(hud.notice_parent())
+			elif hud.page=="licenses":
 				navigate("credits")
 			elif hud.page in ["home","error"]:
 				get_tree().quit()

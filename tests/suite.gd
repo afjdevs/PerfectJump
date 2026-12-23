@@ -208,16 +208,33 @@ func interface_test():
 	root.add_child(app)
 	await process_frame
 	await process_frame
-	app.action("credits")
-	for index in Notices.FILES.size():
-		app.action("license"+str(index))
-		check(app.hud.notices.visible and app.hud.notices.text.length()>400,"license")
-		if index==0:
-			check(app.hud.notices.text.contains("AFJ Devs") and not app.hud.notices.text.contains("MIT License"),"proprietary")
-		if index==4:
-			check(app.hud.notices.text.contains("Piet Bronders & Jeroen De Geeter"),"SQLite credit")
-		app.action("credits")
-	app.action("home")
+	for dark in [false,true]:
+		await tap(app,"credits")
+		check(app.hud.page=="credits" and app.hud.actions.size()==2,"minimal credits")
+		await tap(app,"licenses")
+		check(app.hud.page=="licenses" and app.hud.actions.size()==8,"license list")
+		for i in range(1,Notices.FILES.size()):
+			await tap(app,"license"+str(i))
+			var source := FileAccess.get_file_as_string("res://third_party/licenses/"+Notices.FILES[i])
+			check(app.hud.notices.visible and source.length()>400 and app.hud.notices.text==source,"complete notice")
+			check(app.hud.notices.get_theme_color("default_color")==app.hud.ink,"notice contrast")
+			if i==4:
+				check(source.contains("Piet Bronders & Jeroen De Geeter"),"SQLite credit")
+			if dark:
+				app.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+				await process_frame
+				await process_frame
+			else:
+				await tap(app,"licenses")
+			check(app.hud.page=="licenses" and not app.hud.notices.visible,"back to licenses")
+		await tap(app,"credits")
+		await tap(app,"home")
+		await tap(app,"privacy")
+		await tap(app,"license0")
+		check(app.hud.notices.text==FileAccess.get_file_as_string("res://LICENSE") and app.hud.notices.text.contains("AFJ Devs"),"proprietary")
+		await tap(app,"privacy")
+		await tap(app,"home")
+		await tap(app,"theme")
 	app.action("play")
 	await process_frame
 	await process_frame
@@ -278,3 +295,14 @@ func replay():
 		stage.free()
 	store.close()
 	print("identical 620 ms at 24/30/60/90/120/144 simulated FPS, fixed camera and landing")
+
+func tap(app, key: String):
+	var hud: Overlay = app.hud
+	check(hud.actions.has(key),"missing button "+key+" on "+hud.page)
+	if not hud.actions.has(key):
+		return
+	var p: Vector2 = hud.origin + hud.actions[key].get_center()*hud.unit
+	app.touch(0,p,true,false,0)
+	app.touch(0,p,false,false,1)
+	await process_frame
+	await process_frame
