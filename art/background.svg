@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="432" height="432">
+<defs>
+<linearGradient id="bg" x2=".25" y2="1"><stop stop-color="#64abff"/><stop offset="1" stop-color="#2556bc"/></linearGradient>
+<radialGradient id="snow" cx=".7" cy=".25" r=".83"><stop stop-color="#fff"/><stop offset=".55" stop-color="#fcffff"/><stop offset="1" stop-color="#bddaff"/></radialGradient>
+</defs><rect width="512" height="512" fill="url(#bg)"/></svg>

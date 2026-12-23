@@ -9,3 +9,10 @@ fi
 echo "95e91b72fe32984a84edaf6357a78753661f37a170cb362f5b948e0ede7c2cb0  $archive" | sha256sum -c -
 unzip -qo "$archive" 'addons/godot-sqlite/bin/libgdsqlite.android.*.so' \
  'addons/godot-sqlite/bin/libgdsqlite.linux.*.so' 'addons/godot-sqlite/gdsqlite.gdextension*' 'addons/godot-sqlite/LICENSE.md'
+# Initialize the extension at engine startup, before the first asset scan.
+# Late loading on an empty 4.7.2 headless cache can abort at editor shutdown.
+mkdir -p .godot
+extension=res://addons/godot-sqlite/gdsqlite.gdextension
+if ! grep -Fqx "$extension" .godot/extension_list.cfg 2>/dev/null; then
+  printf '%s\n' "$extension" >>.godot/extension_list.cfg
+fi

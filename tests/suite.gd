@@ -17,6 +17,7 @@ func _initialize():
 func run():
 	var started := Time.get_ticks_msec()
 	distribution()
+	replay()
 	paths()
 	catalog()
 	persistence()
@@ -226,3 +227,44 @@ func interface_test():
 	app.action("again")
 	check(app.game.route.id!=old and app.archive.stats().games==0,"discard")
 	app.free()
+
+func replay():
+	var store := Archive.new()
+	check(store.open(prefix+"-fps"),"replay db")
+	var expected := Vector2.ZERO
+	for fps in [24,30,60,90,120,144]:
+		var game := Session.new(store)
+		game.route.start(998,1.78)
+		store.save(game.route,null,true)
+		game.press(1,22000)
+		for i in int(0.62*fps):
+			game.tick(1.0/fps)
+		game.release(1,642000)
+		if fps==24:
+			expected = game.end
+		check(game.end==expected and is_equal_approx(expected.length(),6.8*0.62),"same charge across FPS")
+		check(Balance.trajectory(game.route.feet,game.end,0.5).y>1.84,"apex")
+		for i in fps+2:
+			game.tick(1.0/fps)
+		check(game.route.score==1 and game.phase==Session.Phase.READY,"ready after replay")
+		var stage := Stage.new()
+		root.add_child(stage)
+		stage.sync(game.route)
+		var old_pos: Vector3 = stage.pieces[1].position
+		var old_cam := stage.camera.position
+		var basis := stage.camera.basis
+		var offset := game.route.land(game.route.target.pos)
+		stage.sync(game.route,offset)
+		var relative := stage.pieces[1].position-stage.camera.position
+		check(relative.is_equal_approx(old_pos-old_cam),"no rebase jump")
+		var before := stage.camera.position
+		var fixed: Vector3 = stage.pieces[1].position
+		for step in 41:
+			stage.update_pose(game.route,0,0,1-step/40.0,0,Vector2.ZERO)
+			check(stage.camera.basis==basis and is_equal_approx(stage.camera.size,Balance.WIDTH),"fixed projection")
+			check(stage.pieces[1].position==fixed and stage.camera.position.distance_to(before)<0.4,"camera continuity")
+			before = stage.camera.position
+		check(stage.pieces[3].position.y==0,"sky drop")
+		stage.free()
+	store.close()
+	print("identical 620 ms at 24/30/60/90/120/144 simulated FPS, fixed camera and landing")

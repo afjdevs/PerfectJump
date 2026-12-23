@@ -70,6 +70,8 @@ func showcase(enabled: bool) -> void:
 func _process(delta: float) -> void:
 	clock += delta
 	if home:
+		var viewport := get_viewport().get_visible_rect().size
+		camera.size = 7.95*maxf(1.0,viewport.x*768.0/(432.0*viewport.y))
 		hero.pose(clock,0,0,0,0)
 		hero.rotation.y = 0.56+0.24*sin(clock*1.3)
 
