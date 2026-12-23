@@ -47,8 +47,9 @@ func show_page(next: String) -> void:
 	page = next
 	if page=="notice":
 		notices.display(notice_id,ink)
-	else:
+	elif notices.visible:
 		notices.hide()
+		notices.text = ""
 	queue_redraw()
 
 func hit(point: Vector2) -> String:

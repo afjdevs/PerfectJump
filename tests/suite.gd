@@ -22,6 +22,7 @@ func run():
 	catalog()
 	compatibility()
 	persistence()
+	print("peak_before_interface_bytes=",OS.get_static_memory_peak_usage())
 	await interface_test()
 	print("checks=",checks," failures=",fails," elapsed_ms=",Time.get_ticks_msec()-started," peak_static_bytes=",OS.get_static_memory_peak_usage())
 	if not fails:
@@ -304,6 +305,7 @@ func interface_test():
 			else:
 				await tap(app,"licenses")
 			check(app.hud.page=="licenses" and not app.hud.notices.visible,"back to licenses")
+			check(app.hud.notices.text.is_empty(),"release hidden notice text")
 		await tap(app,"credits")
 		await tap(app,"home")
 		await tap(app,"privacy")
