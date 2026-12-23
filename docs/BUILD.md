@@ -37,5 +37,6 @@ mkdir -p build
 touch build/.gdignore
 godot --audio-driver Dummy -s tests/screens.gd
 godot --audio-driver Dummy -s tests/frames.gd
-godot --audio-driver Dummy --resolution 1400x740 -s tests/gallery.gd
+godot --audio-driver Dummy -s tests/gallery.gd
+godot --audio-driver Dummy -s tests/pedestals.gd
 ```

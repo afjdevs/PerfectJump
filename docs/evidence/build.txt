@@ -1,6 +1,6 @@
 version=1.0.0
 version_code=1
-commit=700c8ec8bd8b430882b37ecc7df32d9854ca9441
+commit=09d135f2f34e903de5413795cba172d9fffb6361
 4.7.2.stable.official.ed1daf0bf
 openjdk version "21.0.13" 2026-10-20
 OpenJDK Runtime Environment (build 21.0.13+9-1-deb13u2-Debian)
@@ -8,7 +8,7 @@ OpenJDK 64-Bit Server VM (build 21.0.13+9-1-deb13u2-Debian, mixed mode, sharing)
 tests=PASS
 notices=PASS
 apk=PerfectJump-v1.0.0-debug.apk
-bytes=61678263
-sha256=1a3a755ac677c40f86682c38a89f0e88f83404a1ef9b32ba49461e4c405c5dcf
+bytes=61698743
+sha256=50d679a6e4a3947e974ea3371e76633abf381c6be51d2e206332ae60c128a612
 signature=PASS
 build=PASS

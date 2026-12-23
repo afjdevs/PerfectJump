@@ -1,6 +1,6 @@
 # Third-party notices
 
-[Perfect Jump belongs to AFJ Devs](../LICENSE). The notices below apply only to the identified third-party components. Their complete texts are bundled in the APK and available offline under **AFJ Devs → Credits**.
+[Perfect Jump belongs to AFJ Devs](../LICENSE). The notices below apply only to the identified third-party components. Their complete texts are bundled in the APK and available offline under **AFJ Devs → Credits → Third-Party Licenses**. The proprietary terms are under **Privacy → Perfect Jump License**.
 
 | File under licenses/ | Component and exact source |
 | --- | --- |

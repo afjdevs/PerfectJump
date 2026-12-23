@@ -9,6 +9,10 @@ Godot 4.7.2, GDScript, Compatibility, retrato. APK de depuração para avaliaç�
 
 ![Home em desktop](docs/evidence/home.png) ![Partida em desktop](docs/evidence/game-768-432.png)
 
+## Refinamento 01
+
+O catálogo contém 100 plataformas originais, 20 por categoria. Veja as pranchas dos [50 novos modelos](docs/evidence/gallery-new.png) e dos 100 modelos em [Light](docs/evidence/gallery-false.png) e [Dark](docs/evidence/gallery-true.png). O [relatório de validação](docs/VALIDATION.md) inclui as capturas de jogo, os testes de compatibilidade e a comparação dos APKs.
+
 ## Executar em Linux x86-64
 
 Com Godot 4.7.2 no PATH, execute na raiz do checkout de work os comandos abaixo. O primeiro baixa a extensão SQLite da release verificada.
@@ -24,6 +28,6 @@ Use o mouse para simular um toque no desktop. Os dados ficam no diretório de us
 
 ## Direitos autorais
 
-© 2026 AFJ Devs. Todos os direitos reservados. Perfect Jump é [software proprietário](LICENSE). A visibilidade pública do repositório não concede permissões adicionais de reprodução, modificação, distribuição ou comercialização. As [licenças de terceiros](third_party/README.md) abrangem apenas os componentes identificados. No aplicativo, toque em **AFJ Devs** no rodapé ou em **Privacy → Credits & Licenses**.
+© 2026 AFJ Devs. Todos os direitos reservados. Perfect Jump é [software proprietário](LICENSE). A visibilidade pública do repositório não concede permissões adicionais de reprodução, modificação, distribuição ou comercialização. As [licenças de terceiros](third_party/README.md) abrangem apenas os componentes identificados. Acesse os avisos em **AFJ Devs → Credits → Third-Party Licenses**. A licença proprietária fica em **Privacy → Perfect Jump License**.
 
 As instruções originais de desenvolvimento continuam em [AGENTS.md](AGENTS.md), [ordem de execução](docs/CODEX_EXECUTION.md) e [manifesto das referências](docs/REFERENCES.md). O PDF e o vídeo externos não integram este repositório.

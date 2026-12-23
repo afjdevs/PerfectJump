@@ -7,8 +7,10 @@ jump 51/75 counts=[90075, 79984, 29941]
 jump 76/99 counts=[79987, 70204, 49809]
 jump 100/100000 counts=[66724, 66778, 66498]
 identical 620 ms at 24/30/60/90/120/144 simulated FPS, fixed camera and landing
-jumps=100000 left=49750 right=50250 max_blocks=14 static_delta_bytes=8836
-catalog=50 x 3 sizes x 2 themes
+models=100 jumps=100000 left=49750 right=50250 max_blocks=14 static_delta_bytes=8836
+catalog=600 (100 x 3 sizes x 2 themes) raw_array_bytes_original=3098144 raw_array_bytes_new=3672576 static_delta_bytes=3009152
+4f3ddfe: 50 model signatures, actual catalog 1 save resumed and reopened with catalog 2
 100 reopens incl. 50 pending successes, interrupted miss, migration, rollback, pagination
-checks=3187503 failures=0 elapsed_ms=4849 peak_static_bytes=38143671
+peak_before_interface_bytes=37745178
+checks=3198812 failures=0 elapsed_ms=7017 peak_static_bytes=87528563
 PERFECT_JUMP_TESTS_OK
