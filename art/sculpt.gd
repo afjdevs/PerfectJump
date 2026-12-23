@@ -76,3 +76,26 @@ func quad(a,b,c,d,na,nb,nc,nd) -> void:
 	vertex(c,nc)
 	vertex(b,nb)
 	vertex(d,nd)
+
+# Capped frustum. Preserve sharp edges on faceted stone and interpolate
+# normals between adjacent segments on turned profiles.
+func taper(color: String, ring: Array, top: float, height: float,
+		upper: float, lower: float, smooth := false) -> void:
+	transform = Transform3D.IDENTITY
+	paint = Color(color)
+	var cap := Vector3.UP*top
+	var base := Vector3.UP*(top-height)
+	for i in ring.size():
+		var a := Vector3(ring[i-1].x,0,ring[i-1].y)
+		var b := Vector3(ring[i].x,0,ring[i].y)
+		var outward := Vector3.UP.cross(b-a).normalized()
+		var slope := Vector3.UP*((lower-upper)/height)
+		var na := (a+slope if smooth else outward+slope*outward.dot(a)).normalized()
+		var nb := (b+slope).normalized() if smooth else na
+		quad(base+a*lower,base+b*lower,cap+a*upper,cap+b*upper,na,nb,na,nb)
+		vertex(cap,Vector3.UP)
+		vertex(cap+a*upper,Vector3.UP)
+		vertex(cap+b*upper,Vector3.UP)
+		vertex(base,Vector3.DOWN)
+		vertex(base+b*lower,Vector3.DOWN)
+		vertex(base+a*lower,Vector3.DOWN)

@@ -58,7 +58,7 @@ func generate(direction := 0) -> void:
 	var level := Balance.difficulty(score+1,rng)
 	var cuts: Array = Balance.SIZE_CUTS[level]
 	var size := Balance.draw(rng,cuts[0],cuts[1])
-	var model := rng.randi_range(0,49)
+	var model := rng.randi_range(0,Footprint.COUNT-1)
 	var limits: Vector2 = Balance.RANGES[level]
 	var left := rng.randi_range(0,1) == 0 if direction == 0 else direction < 0
 	var axis := Vector2.LEFT if left else Vector2.UP
@@ -76,7 +76,7 @@ func destination(seconds: float) -> Vector2:
 	return feet + feet.direction_to(target.pos)*Balance.distance(seconds)
 
 func hit(end: Vector2) -> bool:
-	return Footprint.contains(target.surface,(end-target.pos)/target.radius)
+	return Footprint.contains(target.surface,(end-target.pos)/target.radius,target.model)
 
 func land(end: Vector2, direction := 0) -> Vector2:
 	assert(hit(end))
@@ -93,7 +93,7 @@ func land(end: Vector2, direction := 0) -> Vector2:
 	return offset
 
 func snapshot() -> Dictionary:
-	return {"schema":1,"generator":1,"catalog":1,"blocks":blocks.duplicate(true),
+	return {"schema":1,"generator":1,"catalog":2,"blocks":blocks.duplicate(true),
 		"feet":feet,"score":score,"elapsed":elapsed,"id":id,"focus":focus,
 		"pitch":Balance.PITCH,"width":Balance.WIDTH,"rng":rng.state}
 
