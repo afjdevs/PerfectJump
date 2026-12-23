@@ -208,6 +208,16 @@ func interface_test():
 	root.add_child(app)
 	await process_frame
 	await process_frame
+	app.action("credits")
+	for index in Notices.FILES.size():
+		app.action("license"+str(index))
+		check(app.hud.notices.visible and app.hud.notices.text.length()>400,"license")
+		if index==0:
+			check(app.hud.notices.text.contains("AFJ Devs") and not app.hud.notices.text.contains("MIT License"),"proprietary")
+		if index==4:
+			check(app.hud.notices.text.contains("Piet Bronders & Jeroen De Geeter"),"SQLite credit")
+		app.action("credits")
+	app.action("home")
 	app.action("play")
 	await process_frame
 	await process_frame
@@ -255,7 +265,7 @@ func replay():
 		var basis := stage.camera.basis
 		var offset := game.route.land(game.route.target.pos)
 		stage.sync(game.route,offset)
-		var relative := stage.pieces[1].position-stage.camera.position
+		var relative: Vector3 = stage.pieces[1].position-stage.camera.position
 		check(relative.is_equal_approx(old_pos-old_cam),"no rebase jump")
 		var before := stage.camera.position
 		var fixed: Vector3 = stage.pieces[1].position

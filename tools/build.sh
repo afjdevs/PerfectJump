@@ -15,6 +15,8 @@ test -z "$(git status --porcelain --untracked-files=no)"
 tools="${ANDROID_HOME:?}/build-tools/36.1.0"
 test -s "$ANDROID_HOME/platforms/android-36/android.jar"
 test -s addons/godot-sqlite/gdsqlite.gdextension
+sha256sum -c third_party/checksums.sha256
+cmp addons/godot-sqlite/LICENSE.md third_party/licenses/godot-sqlite.md
 test "$(godot --version | cut -d. -f1-3)" = 4.7.2
 java -version 2>&1 | grep -E 'version "21[.]'
 godot --version >>"$report"
@@ -35,6 +37,10 @@ run_check export godot --headless --export-debug Android "$out/$apk"
 cd "$out"
 test -s "$apk"
 unzip -tq "$apk"
+for notice in ../LICENSE ../third_party/licenses/*; do
+  unzip -p "$apk" "assets/${notice#../}" | cmp - "$notice"
+done
+echo 'notices=PASS' >>"$report"
 unzip -Z1 "$apk" >reports/contents.txt
 for abi in arm64-v8a x86_64; do
   grep -q "^lib/$abi/libgdsqlite.*so$" reports/contents.txt

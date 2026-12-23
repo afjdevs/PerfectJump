@@ -104,7 +104,7 @@ func action(key: String) -> void:
 			var pref := "dark" if key=="theme" else key
 			archive.set_pref(pref,not hud.prefs[pref])
 			apply_settings()
-		"home","statistics","privacy","color": navigate(key)
+		"home","statistics","privacy","color","credits": navigate(key)
 		"history":
 			cursors = [{}]
 			navigate(key)
@@ -116,6 +116,9 @@ func action(key: String) -> void:
 			navigate("history")
 		"exit": save_exit()
 		_:
+			if key.begins_with("license"):
+				hud.notice_id = int(key.right(1))
+				navigate("notice")
 			if key.begins_with("paint"):
 				archive.set_pref("color",int(key.right(1)))
 				apply_settings()
@@ -123,7 +126,9 @@ func action(key: String) -> void:
 func _input(event: InputEvent) -> void:
 	if paused or event.device == InputEvent.DEVICE_ID_EMULATION:
 		return
-	if event is InputEventScreenTouch:
+	if event is InputEventScreenDrag and hud.page=="notice":
+		hud.notices.drag(event)
+	elif event is InputEventScreenTouch:
 		touch(event.index,event.position,event.pressed,event.canceled,Time.get_ticks_usec())
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		touch(0,event.position,event.pressed,event.canceled,Time.get_ticks_usec())
@@ -164,6 +169,8 @@ func _notification(what: int) -> void:
 		NOTIFICATION_WM_GO_BACK_REQUEST:
 			if hud.page=="game":
 				save_exit()
+			elif hud.page=="notice":
+				navigate("credits")
 			elif hud.page in ["home","error"]:
 				get_tree().quit()
 			else:

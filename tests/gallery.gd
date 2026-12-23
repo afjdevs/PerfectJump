@@ -6,6 +6,7 @@ func _initialize():
 func render():
 	var stage := Stage.new()
 	root.add_child(stage)
+	stage.home = false
 	stage.stand.visible = false
 	stage.hero.visible = false
 	stage.camera.size = 32

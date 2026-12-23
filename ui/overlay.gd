@@ -21,6 +21,8 @@ var score := 0
 var record := false
 var offset := 0
 var actions := {}
+var notices := Notices.new()
+var notice_id := 0
 var held := ""
 var h := 768.0
 var unit := 1.0
@@ -28,6 +30,7 @@ var origin := Vector2.ZERO
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(notices)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var weight := TextServerManager.get_primary_interface().name_to_tag("wght")
 	heavy.base_font = FONT
@@ -42,6 +45,10 @@ func show_page(next: String) -> void:
 		modulate.a = 0.5
 		create_tween().tween_property(self,"modulate:a",1.0,0.14)
 	page = next
+	if page=="notice":
+		notices.display(notice_id,ink)
+	else:
+		notices.hide()
 	queue_redraw()
 
 func hit(point: Vector2) -> String:
@@ -153,7 +160,8 @@ func home_page() -> void:
 		text_at(key.capitalize(),x,center+40,15,subtle if i==0 else ink,true)
 		if i==0:
 			text_at("Coming Soon",x,center+58,12,subtle)
-	actions.privacy = Rect2(87,h-49,88,44)
+	actions.privacy = Rect2(78,h-49,90,44)
+	actions.credits = Rect2(175,h-49,110,44)
 	text_at("Privacy",134,h-27,14,subtle,true)
 	text_at("•    AFJ Devs    •    v1.0.0",258,h-27,14,subtle)
 
@@ -253,12 +261,25 @@ func _draw() -> void:
 			text_at("Your saved game will be discarded.",216,0.4*h,19,subtle)
 			button("again","Discard & Start",0.607*h,true)
 			button("home","Cancel",0.71*h)
+		"credits":
+			text_at("Credits",216,h*0.071,32,ink,true)
+			text_at("© 2026 AFJ Devs. All rights reserved.",216,h*0.132,17,subtle)
+			for i in Notices.TITLES.size():
+				button("license"+str(i),Notices.TITLES[i],h*(0.208+i*0.087),false,216,340,51)
+			button("home","Back",h*0.923,true)
+		"notice":
+			text_at(Notices.TITLES[notice_id],216,h*0.07,26,ink,true)
+			notices.position = origin+Vector2(26,h*0.127)*unit
+			notices.scale = Vector2.ONE*unit
+			notices.size = Vector2(380,h*0.717)
+			button("credits","Back",h*0.92)
 		"privacy":
 			text_at("Privacy",216,h*0.18,34,ink,true)
 			var lines := ["Perfect Jump works offline.","Your saved game, preferences and","history stay on this device.","","No accounts, ads or analytics.","Clearing app data erases your progress.","","AFJ Devs   •   Version 1.0.0"]
 			for i in lines.size():
 				text_at(lines[i],216,h*0.323+i*32,18,ink)
-			button("home","Back",h*0.857)
+			button("credits","Credits & Licenses",h*0.768)
+			button("home","Back",h*0.867)
 		"error":
 			text_at("Storage unavailable",216,h*0.4,29,ink,true)
 			text_at("Check free space and restart the game.",216,h*0.5,17,subtle)

@@ -1,0 +1,2 @@
+# Keep upstream notices byte-for-byte, including whitespace and line endings.
+third_party/licenses/* -text -whitespace
