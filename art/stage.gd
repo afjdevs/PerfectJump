@@ -36,28 +36,18 @@ func _ready() -> void:
 	fill.light_color = Color("d7e4ff")
 	fill.light_energy = 0.16
 	add_child(fill)
-	var floor_mesh := MeshInstance3D.new()
-	floor_mesh.mesh = PlaneMesh.new()
-	floor_mesh.mesh.size = Vector2(110,110)
-	floor_mesh.position.y = -2.16
-	var shader := Shader.new()
-	shader.code = "shader_type spatial; render_mode shadow_to_opacity; void fragment(){ALBEDO=vec3(0.06,0.09,0.16); ALPHA=0.42;}"
-	var receiver := ShaderMaterial.new()
-	receiver.shader = shader
-	floor_mesh.material_override = receiver
-	floor_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(floor_mesh)
 	add_child(hero)
 	add_child(stand)
 	stand.mesh = Catalog.mesh(0)
+	shadow(stand)
 	stand.scale = Vector3(1.12,1.2,1.12)
 	theme(false,0)
 	showcase(true)
 
 func theme(dark: bool, color: int) -> void:
 	env.background_color = Color("20242b" if dark else "f4f4f2")
-	env.ambient_light_energy = 0.41 if dark else 0.46
-	sun.light_energy = 0.56 if dark else 0.59
+	env.ambient_light_energy = 0.37 if dark else 0.41
+	sun.light_energy = 0.40 if dark else 0.45
 	hero.paint.albedo_color = Color(Balance.PALETTE[color])
 
 func pan(center: Vector2) -> void:
@@ -67,7 +57,7 @@ func showcase(enabled: bool) -> void:
 	home = enabled
 	stand.visible = home
 	hero.visible = true
-	camera.size = 6.9 if home else Balance.WIDTH
+	camera.size = 7.95 if home else Balance.WIDTH
 	if home:
 		for piece in pieces.values():
 			piece.queue_free()
@@ -97,6 +87,7 @@ func sync(route: Route, offset := Vector2.ZERO) -> void:
 		var key := first+i
 		if not pieces.has(key):
 			var node := MeshInstance3D.new()
+			shadow(node)
 			add_child(node)
 			pieces[key] = node
 		var piece: MeshInstance3D = pieces[key]
@@ -124,6 +115,7 @@ func update_pose(route: Route, charge: float, flight: float, settling: float, fa
 		start_focus = route.focus
 		pan(route.focus)
 		pieces[route.score+1].position.y = 0
+	pieces[route.score+1].get_child(0).position.y = -1.96-pieces[route.score+1].position.y
 	var sink := 0.17*charge+0.1*squash
 	var piece: MeshInstance3D = pieces[route.score]
 	piece.scale.y = 1-sink
@@ -132,3 +124,26 @@ func update_pose(route: Route, charge: float, flight: float, settling: float, fa
 	var dir: Vector2 = route.target.pos-route.feet
 	hero.rotation.y = atan2(dir.x,dir.y)
 	hero.pose(clock,charge,flight,squash,fall)
+
+# Soft, offset contact shadow under each block. The directional light also
+# casts actual moving shadows from the mascot onto the landing surface.
+var penumbra: ShaderMaterial
+func shadow(parent: MeshInstance3D) -> void:
+	if not penumbra:
+		var shader := Shader.new()
+		shader.code = """shader_type spatial;
+render_mode unshaded, depth_draw_never;
+void fragment(){
+	float d=length((UV-vec2(0.5))*2.0);
+	ALBEDO=vec3(0.018,0.028,0.055);
+	ALPHA=(1.0-smoothstep(0.44,1.0,d))*0.21;
+}"""
+		penumbra = ShaderMaterial.new()
+		penumbra.shader = shader
+	var flat := MeshInstance3D.new()
+	flat.mesh = PlaneMesh.new()
+	flat.mesh.size = Vector2(3.65,3.1)
+	flat.material_override = penumbra
+	flat.position = Vector3(-1.31,-1.96,-0.12)
+	flat.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(flat)
