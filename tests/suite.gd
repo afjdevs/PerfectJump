@@ -20,6 +20,7 @@ func run():
 	replay()
 	paths()
 	catalog()
+	compatibility()
 	persistence()
 	await interface_test()
 	print("checks=",checks," failures=",fails," elapsed_ms=",Time.get_ticks_msec()-started," peak_static_bytes=",OS.get_static_memory_peak_usage())
@@ -47,9 +48,12 @@ func paths():
 	route.start(38971,2.4)
 	var peak := 0
 	var left := 0
+	var seen := PackedByteArray()
+	seen.resize(Footprint.COUNT)
 	var memory := OS.get_static_memory_usage()
 	for i in 100000:
 		var b := route.target
+		seen[b.model] = 1
 		var v: Vector2 = b.pos
 		if v.x<0:
 			left += 1
@@ -75,39 +79,112 @@ func paths():
 		check(route.feet==end-v and route.current.pos==Vector2.ZERO and route.score==i+1,"rebase")
 		peak = maxi(peak,route.blocks.size())
 	check(peak<25 and abs(left-50000)<750,"bounded path")
-	print("jumps=",route.score," left=",left," right=",100000-left," max_blocks=",peak," static_delta_bytes=",OS.get_static_memory_usage()-memory)
+	check(seen.count(1)==100,"generated all models")
+	print("models=",seen.count(1)," jumps=",route.score," left=",left," right=",100000-left," max_blocks=",peak," static_delta_bytes=",OS.get_static_memory_usage()-memory)
 
 func catalog():
 	var names := {}
-	var meshes := {}
+	var shapes := {}
 	var stage := Stage.new()
 	root.add_child(stage)
 	var route := Route.new()
 	route.start(27,1.77)
-	for id in 50:
+	check(Footprint.COUNT==100 and Catalog.NAMES.size()==100,"100 catalog entries")
+	var combinations := 0
+	var before := OS.get_static_memory_usage()
+	var old_bytes := 0
+	var new_bytes := 0
+	for id in Footprint.COUNT:
 		var s := Footprint.spec(id)
 		var mesh := Catalog.mesh(id)
+		var arrays := mesh.surface_get_arrays(0)
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var geometry := hash(vertices)
+		if id>=50:
+			check(not shapes.has(geometry),"recolored geometry "+str(id))
+		shapes[geometry] = true
 		names[Catalog.NAMES[id]] = true
-		meshes[mesh] = true
+		check(Catalog.mesh(id)==mesh and mesh.get_surface_count()==1,"cached single surface")
+		var bytes := 0
+		for data in arrays:
+			if data!=null:
+				bytes += data.to_byte_array().size()
+		if id<50:
+			old_bytes += bytes
+		else:
+			new_bytes += bytes
 		var bounds := mesh.get_aabb()
-		check(bounds.end.y<0.08 and bounds.end.y>=-0.001 and bounds.size.x>=1.99*s.x,"mesh bounds "+str(id))
+		check(bounds.end.y<0.08 and bounds.end.y>=-0.001 and bounds.size.x>=1.99*s.x and bounds.size.z>=1.99*s.y,"mesh bounds "+str(id))
+		var edges := [Vector2(s.x,0),Vector2(-s.x,0),Vector2(0,s.y),Vector2(0,-s.y)]
+		if Footprint.POLYGONS.has(id):
+			var ring: Array = Footprint.POLYGONS[id]
+			for i in ring.size():
+				var vertex: Vector2 = ring[i]
+				check(vertices.has(Vector3(vertex.x,0,vertex.y)),"visible polygon corner")
+				edges.append(vertex)
+				edges.append(vertex.lerp(ring[i-1],0.5))
+		else:
+			for corner in [Vector2(1,1),Vector2(1,-1),Vector2(-1,1),Vector2(-1,-1)]:
+				edges.append(corner*(Vector2(s.x,s.y)-Vector2.ONE*s.z)+corner.normalized()*s.z)
 		for size in 3:
 			var b := route.block(id,size,Vector2.ZERO)
 			route.blocks[-2] = b
+			route.blocks[-1] = route.block(id,size,Vector2(-4,0))
 			for dark in [false,true]:
 				stage.theme(dark,id%8)
 				stage.sync(route)
-				stage.update_pose(route,1,0,0,0,Vector2.ZERO)
 				var piece: MeshInstance3D = stage.pieces[0]
+				check(piece.position.y==0 and stage.pieces[1].position.y==0,"landing plane")
+				check(route.hit(route.destination(4.0/Balance.SPEED)),"reachable center")
+				stage.update_pose(route,1,0,0,0,Vector2.ZERO)
 				check(piece.mesh==mesh and piece.scale.y<1 and piece.scale.x==float(Vector3(b.radius,0,0).x),"compression")
-				check(stage.camera.size==Balance.WIDTH or is_equal_approx(stage.camera.size,Balance.WIDTH),"zoom")
-				for axis in [Vector2.LEFT,Vector2.RIGHT,Vector2.UP,Vector2.DOWN]:
-					var edge: Vector2 = axis*Vector2(s.x,s.y)
-					check(Footprint.contains(s,edge) and not Footprint.contains(s,edge*1.001),"edge")
-				check(not Footprint.contains(s,Vector2(s.x,s.y)),"corner")
-	check(names.size()==50 and meshes.size()==50,"unique catalog")
+				check(is_equal_approx(stage.camera.size,Balance.WIDTH),"zoom")
+				for edge in edges:
+					var offset: Vector2 = edge*b.radius
+					check(route.hit(route.target.pos+offset*0.999) and route.hit(route.target.pos+offset),"inside and boundary "+str(id))
+					check(not route.hit(route.target.pos+offset*1.003),"outside "+str(id))
+				check(route.hit(route.target.pos+Vector2(s.x,s.y)*b.radius)==(id==55),"corner "+str(id))
+				combinations += 1
+	check(names.size()==100 and Catalog.meshes.size()==100 and combinations==600,"catalog coverage")
 	stage.free()
-	print("catalog=50 x 3 sizes x 2 themes")
+	print("catalog=",combinations," (100 x 3 sizes x 2 themes) raw_array_bytes_original=",old_bytes," raw_array_bytes_new=",new_bytes," static_delta_bytes=",OS.get_static_memory_usage()-before)
+
+func compatibility():
+	# Actual serialized state and legacy model signatures captured before expansion.
+	var fixture := FileAccess.open("res://tests/legacy-4f3ddfe.txt",FileAccess.READ)
+	var blob := Marshalls.base64_to_raw(fixture.get_line())
+	for id in 50:
+		var arrays := Catalog.mesh(id).surface_get_arrays(0)
+		check(fixture.get_line()==str([id,Catalog.NAMES[id],Footprint.spec(id),hash(arrays)]),"legacy asset "+str(id))
+	var store := Archive.new()
+	check(store.open(prefix+"-old"),"legacy database")
+	store.sql("INSERT INTO active VALUES(1,?,?,?)",["legacy-off-center",blob,null])
+	var saved := store.active()
+	var game := Session.new(store)
+	game.resume(saved,2)
+	var state := game.route.snapshot()
+	check(saved.state.catalog==1 and state.catalog==2 and state.score==20 and state.feet.length()>0.1,"legacy revision")
+	state.catalog = 1
+	check(state==saved.state and game.route.current.model==20 and game.route.target.model==6,"legacy fidelity")
+	for i in 25:
+		game.press(1,0)
+		var duration := game.route.feet.distance_to(game.route.target.pos)/Balance.SPEED
+		game.release(1,roundi(duration*1000000))
+		game.tick(Balance.FLIGHT)
+		game.tick(Balance.SETTLE)
+		if game.route.target.model>=50:
+			break
+	game.suspend()
+	state = game.route.snapshot()
+	check(state.score>20 and game.route.target.model>=50,"expanded draw after resume")
+	store.close()
+	store = Archive.new()
+	check(store.open(prefix+"-old"),"reopen upgraded save")
+	game = Session.new(store)
+	game.resume(store.active(),2)
+	check(state==game.route.snapshot(),"reopen with new target")
+	store.close()
+	print("4f3ddfe: 50 model signatures, actual catalog 1 save resumed and reopened with catalog 2")
 
 func persistence():
 	var store := Archive.new()
